@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nocturne-Dex // Buscador Pokémon Edición Abismo & Terror</title>
+    <!-- Tipografías góticas, industriales y de consola oscura -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. VARIABLES CSS (ESTÉTICA TERROR / GÓTICA / SANGRE & OBSIDIANA)
+           ========================================================================== */
+        :root {
+            --bg-abismo: #060608;
+            --tarjeta-obsidiana: rgba(14, 14, 19, 0.94);
+            --tarjeta-ceniza: #13131b;
+            --sangre-viva: #dc2626;
+            --acento-tipo: #dc2626;
+            --texto-hueso: #f3f4f6;
+            --texto-carmesi: #ef4444;
+            --texto-niebla: #9ca3af;
+            --borde-sangre: rgba(220, 38, 38, 0.45);
+            --fuente-gotica: 'Cinzel', serif;
+            --fuente-ui: 'Rajdhani', sans-serif;
+            --fuente-mono: 'Share Tech Mono', monospace;
+        }
+
+        /* ==========================================================================
+           2. RESET Y FONDO CON NIEBLA NOCTURNA Y RESPLANDOR CARMESÍ
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--fuente-ui);
+            background-color: var(--bg-abismo);
+            background-image: 
+                radial-gradient(circle at 18% 15%, rgba(153, 27, 27, 0.28) 0%, transparent 48%),
+                radial-gradient(circle at 85% 20%, rgba(76, 29, 149, 0.22) 0%, transparent 48%),
+                radial-gradient(circle at 50% 95%, rgba(127, 29, 29, 0.25) 0%, transparent 55%);
+            color: var(--texto-hueso);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 14px;
+        }
+
+        .oculto {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           3. ESTUCHE RELICARIO / CONSOLA MALDITA DE HIERRO NEGRO
+           ========================================================================== */
+        .pokedex-compacta {
+            width: 100%;
+            max-width: 440px;
+            background: var(--tarjeta-obsidiana);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 26px;
+            padding: 24px;
+            border: 1.5px solid #272734;
+            box-shadow: 
+                0 28px 60px -10px rgba(0, 0, 0, 0.9),
+                0 0 25px rgba(220, 38, 38, 0.16),
+                inset 0 1px 10px rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        /* ==========================================================================
+           4. CABECERA CON OJO ABISAL CENTRAL
+           ========================================================================== */
+        .cabecera-joya {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        .grupo-gema {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gema-sensor {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fca5a5 0%, #dc2626 45%, #450a0a 100%);
+            border: 2px solid #7f1d1d;
+            box-shadow: 0 0 14px rgba(220, 38, 38, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            transition: transform 0.3s ease;
+        }
+
+        .gema-sensor.buscando {
+            animation: latido-gema 0.65s infinite alternate;
+        }
+
+        @keyframes latido-gema {
+            from { transform: scale(0.92); box-shadow: 0 0 8px #991b1b; }
+            to   { transform: scale(1.14); box-shadow: 0 0 26px #ef4444; }
+        }
+
+        .perlas-decorativas {
+            display: flex;
+            gap: 6px;
+        }
+
+        .perla {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            border: 1px solid #1f2937;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+        }
+        .perla-rosa    { background: #dc2626; box-shadow: 0 0 6px #dc2626; }
+        .perla-lavanda { background: #7e22ce; box-shadow: 0 0 6px #7e22ce; }
+        .perla-durazno { background: #d97706; box-shadow: 0 0 6px #d97706; }
+
+        .titulo-edicion {
+            font-family: var(--fuente-gotica);
+            font-weight: 900;
+            font-size: 1.15rem;
+            color: var(--texto-carmesi);
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(220, 38, 38, 0.45);
+        }
+
+        /* ==========================================================================
+           5. BUSCADOR TIPO TERMINAL OSCURA CON AUTOCOMPLETADO
+           ========================================================================== */
+        .contenedor-buscador {
+            position: relative;
+            margin-bottom: 16px;
+            z-index: 30;
+        }
+
+        .barra-busqueda {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #0b0b10;
+            padding: 5px 5px 5px 14px;
+            border-radius: 14px;
+            border: 1.5px solid #450a0a;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8), 0 4px 14px rgba(0, 0, 0, 0.5);
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .barra-busqueda:focus-within {
+            border-color: #dc2626;
+            box-shadow: 0 0 18px rgba(220, 38, 38, 0.35);
+        }
+
+        .icono-lupa {
+            color: #dc2626;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .input-busqueda {
+            flex: 1;
+            min-width: 0;
+            padding: 7px 6px;
+            font-family: var(--fuente-ui);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: none;
+            background: transparent;
+            color: var(--texto-hueso);
+            outline: none;
+        }
+
+        .input-busqueda::placeholder {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .btn-limpiar {
+            background: #271317;
+            color: #f87171;
+            border: 1px solid #7f1d1d;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+
+        .btn-limpiar:hover {
+            background: #450a0a;
+        }
+
+        .btn-buscar {
+            background: linear-gradient(135deg, #991b1b, #dc2626);
+            color: #ffffff;
+            font-family: var(--fuente-ui);
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            padding: 8px 16px;
+            border: 1px solid #ef4444;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+            transition: transform 0.15s, filter 0.2s;
+            flex-shrink: 0;
+        }
+
+        .btn-buscar:hover {
+            filter: brightness(1.15);
+        }
+
+        .btn-buscar:active {
+            transform: scale(0.95);
+        }
+
+        /* Lista desplegable personalizada de sugerencias */
+        .lista-sugerencias {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: rgba(13, 13, 18, 0.98);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid #7f1d1d;
+            border-radius: 14px;
+            box-shadow: 0 16px 35px rgba(0, 0, 0, 0.85);
+            max-height: 210px;
+            overflow-y: auto;
+            padding: 6px;
+        }
+
+        .item-sugerencia {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--texto-hueso);
+            text-transform: capitalize;
+            transition: background 0.15s;
+        }
+
+        .item-sugerencia:hover {
+            background: #271014;
+            color: #fca5a5;
+        }
+
+        .item-sugerencia span {
+            font-family: var(--fuente-mono);
+            font-size: 0.78rem;
+            color: #f87171;
+            background: #1f0d10;
+            border: 1px solid #7f1d1d;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        /* ==========================================================================
+           6. ESTADOS DE CARGA Y ERROR
+           ========================================================================== */
+        .estado-contenedor {
+            min-height: 310px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .flor-loader {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 3px solid #271317;
+            border-top-color: #dc2626;
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.35);
+            animation: girar-suave 0.85s ease-in-out infinite;
+            margin-bottom: 12px;
+        }
+
+        @keyframes girar-suave {
+            to { transform: rotate(360deg); }
+        }
+
+        .mensaje-error {
+            background: #1a0b0e;
+            border: 1.5px solid #991b1b;
+            color: #fca5a5;
+            border-radius: 16px;
+            padding: 22px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+        }
+
+        .mensaje-error strong {
+            display: block;
+            font-family: var(--fuente-gotica);
+            font-size: 1.15rem;
+            color: #ef4444;
+            margin-bottom: 6px;
+        }
+
+        /* ==========================================================================
+           7. FICHA GÓTICA DEL POKÉMON (DISTRIBUCIÓN CENTRADA)
+           ========================================================================== */
+        .ficha-contenido {
+            animation: florecer 0.4s ease-out;
+        }
+
+        @keyframes florecer {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .encabezado-especie {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .poke-numero {
+            display: inline-block;
+            font-family: var(--fuente-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #f87171;
+            background: #1f0d10;
+            border: 1px solid #7f1d1d;
+            padding: 2px 12px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .fila-nombre {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .poke-nombre {
+            font-family: var(--fuente-gotica);
+            font-size: 1.85rem;
+            font-weight: 900;
+            line-height: 1.15;
+            text-transform: capitalize;
+            color: var(--texto-hueso);
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+        }
+
+        .btn-audio {
+            background: #1f0d10;
+            border: 1.5px solid #991b1b;
+            color: #f87171;
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .btn-audio:hover {
+            background: #450a0a;
+            color: #ffffff;
+            transform: scale(1.08);
+        }
+
+        /* Portal / Cámara de Contención Oscura para el Pokémon */
+        .medallon-sprite {
+            position: relative;
+            width: 205px;
+            height: 205px;
+            margin: 0 auto 14px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--acento-tipo) 26%, #181822) 0%, #07070a 78%);
+            border: 2.5px solid #2e2e3d;
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.85),
+                0 0 24px color-mix(in srgb, var(--acento-tipo) 30%, transparent),
+                inset 0 0 26px rgba(0, 0, 0, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            transition: box-shadow 0.4s ease;
+        }
+
+        .medallon-sprite::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 1.5px dashed color-mix(in srgb, var(--acento-tipo) 65%, #7f1d1d);
+            pointer-events: none;
+        }
+
+        .medallon-sprite img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.95));
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .medallon-sprite:hover img {
+            transform: scale(1.08) rotate(-2deg);
+        }
+
+        .badge-shiny {
+            position: absolute;
+            bottom: 6px;
+            background: linear-gradient(135deg, #b45309, #f59e0b);
+            color: #09090b;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 3px 11px;
+            border-radius: 6px;
+            border: 1px solid #fde68a;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Etiquetas de Tipo */
+        .contenedor-tipos {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .pill-tipo {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 4px 16px;
+            border-radius: 6px;
+            color: #ffffff;
+            letter-spacing: 1.2px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Medidas */
+        .barra-medidas {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: var(--tarjeta-ceniza);
+            border: 1px solid #272736;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 14px;
+        }
+
+        .dato-medida {
+            text-align: center;
+            flex: 1;
+        }
+
+        .dato-medida:first-child {
+            border-right: 1px solid #272736;
+        }
+
+        .medida-titulo {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--texto-niebla);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .medida-valor {
+            font-family: var(--fuente-mono);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--texto-hueso);
+        }
+
+        /* ==========================================================================
+           8. ESTADÍSTICAS BASE
+           ========================================================================== */
+        .caja-stats {
+            background: #0d0d14;
+            border: 1px solid #272736;
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+
+        .stats-titulo {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--texto-carmesi);
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .fila-stat {
+            display: grid;
+            grid-template-columns: 72px 32px 1fr;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 0.82rem;
+        }
+
+        .fila-stat:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-nombre {
+            font-weight: 700;
+            color: #d1d5db;
+        }
+
+        .stat-numero {
+            font-family: var(--fuente-mono);
+            font-weight: 700;
+            text-align: right;
+            color: var(--texto-hueso);
+        }
+
+        .stat-barra-fondo {
+            height: 8px;
+            background-color: #181822;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #272736;
+        }
+
+        .stat-barra-relleno {
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* ==========================================================================
+           9. BOTONERA INFERIOR DE HIERRO FORJADO
+           ========================================================================== */
+        .panel-controles {
+            display: grid;
+            grid-template-columns: auto 1fr 1fr auto;
+            gap: 8px;
+        }
+
+        .btn-joya {
+            font-family: var(--fuente-ui);
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1.5px solid #3f3f52;
+            background: #161620;
+            color: #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        .btn-joya:hover {
+            background: #231115;
+            border-color: #dc2626;
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .btn-joya:active {
+            transform: translateY(0);
+        }
+
+        .btn-shiny.activo {
+            background: linear-gradient(135deg, #b45309, #f59e0b);
+            color: #09090b;
+            border-color: #fde68a;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+        }
+
+        .btn-aleatorio {
+            background: linear-gradient(135deg, #7f1d1d, #dc2626);
+            color: #ffffff;
+            border: 1px solid #ef4444;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+        }
+
+        .btn-aleatorio:hover {
+            background: linear-gradient(135deg, #991b1b, #ef4444);
+            color: #ffffff;
+        }
+
+        .ayuda-teclado {
+            margin-top: 14px;
+            font-size: 0.8rem;
+            color: #9ca3af;
+            text-align: center;
+            opacity: 0.85;
+        }
+
+        kbd {
+            background: #161620;
+            border: 1px solid #450a0a;
+            color: #f87171;
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-family: var(--fuente-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        @media (max-width: 420px) {
+            .pokedex-compacta { padding: 18px; border-radius: 22px; }
+            .medallon-sprite { width: 180px; height: 180px; }
+            .panel-controles { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ESTUCHE NOCTURNE-DEX -->
+    <main class="pokedex-compacta">
+        
+        <!-- 1. CABECERA -->
+        <header class="cabecera-joya">
+            <div class="grupo-gema">
+                <div id="sensor-luz" class="gema-sensor" title="Ojo de escaneo">☠</div>
+                <div class="perlas-decorativas">
+                    <span class="perla perla-rosa"></span>
+                    <span class="perla perla-lavanda"></span>
+                    <span class="perla perla-durazno"></span>
+                </div>
+            </div>
+            <span class="titulo-edicion">Nocturne-Dex</span>
+        </header>
+
+        <!-- 2. BUSCADOR CON SUGERENCIAS EN VIVO -->
+        <div class="contenedor-buscador">
+            <form id="form-busqueda" class="barra-busqueda">
+                <span class="icono-lupa">🕷</span>
+                <input 
+                    type="text" 
+                    id="input-pokemon" 
+                    class="input-busqueda" 
+                    placeholder="Invocar Pokémon por nombre o #..." 
+                    autocomplete="off"
+                >
+                <button type="button" id="btn-limpiar" class="btn-limpiar oculto" title="Limpiar búsqueda">✕</button>
+                <button type="submit" class="btn-buscar">Buscar</button>
+            </form>
+            <div id="lista-sugerencias" class="lista-sugerencias oculto"></div>
+        </div>
+
+        <!-- 3. ESTADO: CARGANDO -->
+        <div id="vista-cargando" class="estado-contenedor oculto">
+            <div class="flor-loader"></div>
+            <p style="font-size: 0.92rem; font-weight: 600; color: #f87171; letter-spacing: 0.5px;">
+                Invocando espécimen...
+            </p>
+        </div>
+
+        <!-- 4. ESTADO: ERROR -->
+        <div id="vista-error" class="estado-contenedor oculto">
+            <div class="mensaje-error">
+                <strong id="error-titulo">¡Espectro no encontrado!</strong>
+                <span id="error-detalle" style="font-size: 0.88rem;">
+                    Revisa el nombre en inglés o elige un número del 1 al 1025.
+                </span>
+            </div>
+        </div>
+
+        <!-- 5. FICHA DE LA ESPECIE -->
+        <article id="vista-ficha" class="ficha-contenido oculto">
+            
+            <div class="encabezado-especie">
+                <span id="poke-id" class="poke-numero">#0094</span>
+                <div class="fila-nombre">
+                    <h1 id="poke-nombre" class="poke-nombre">Gengar</h1>
+                    <button type="button" id="btn-grito" class="btn-audio" title="Escuchar alarido del Pokémon">
+                        🔊
+                    </button>
+                </div>
+            </div>
+
+            <!-- Portal Circular Oscuro -->
+            <div class="medallon-sprite">
+                <span id="etiqueta-shiny" class="badge-shiny oculto">⚡ Variocolor</span>
+                <img id="poke-imagen" src="" alt="Ilustración del Pokémon">
+            </div>
+
+            <!-- Tipos -->
+            <div id="poke-tipos" class="contenedor-tipos"></div>
+
+            <!-- Altura y Peso -->
+            <div class="barra-medidas">
+                <div class="dato-medida">
+                    <span class="medida-titulo">Altura</span>
+                    <span id="poke-altura" class="medida-valor">1.5 m</span>
+                </div>
+                <div class="dato-medida">
+                    <span class="medida-titulo">Peso</span>
+                    <span id="poke-peso" class="medida-valor">40.5 kg</span>
+                </div>
+            </div>
+
+            <!-- Estadísticas Base -->
+            <div class="caja-stats">
+                <div class="stats-titulo">Atributos Base</div>
+                <div id="contenedor-stats"></div>
+            </div>
+
+        </article>
+
+        <!-- 6. CONTROLES INFERIORES -->
+        <footer class="panel-controles">
+            <button type="button" id="btn-anterior" class="btn-joya" title="Anterior">
+                ◀ Ant
+            </button>
+            <button type="button" id="btn-shiny" class="btn-joya btn-shiny" title="Alternar versión Shiny">
+                ⚡ Shiny
+            </button>
+            <button type="button" id="btn-aleatorio" class="btn-joya btn-aleatorio" title="Invocación aleatoria">
+                💀 Azar
+            </button>
+            <button type="button" id="btn-siguiente" class="btn-joya" title="Siguiente">
+                Sig ▶
+            </button>
+        </footer>
+
+    </main>
+
+    <p class="ayuda-teclado">
+        Escribe cualquier nombre o número arriba, o usa <kbd>◀</kbd> <kbd>▶</kbd> para explorar.
+    </p>
+
+    <script>
+        /* ==========================================================================
+           1. CONFIGURACIÓN Y PALETA DE TIPOS (TONOS OSCUROS / SOMBRÍOS)
+           ========================================================================== */
+        const MAX_POKEMON_ID = 1025;
+
+        const DICCIONARIO_TIPOS = {
+            normal:   { nombre: 'Normal',    color: '#52525b' },
+            fire:     { nombre: 'Fuego',     color: '#dc2626' },
+            water:    { nombre: 'Agua',      color: '#0284c7' },
+            electric: { nombre: 'Eléctrico', color: '#ca8a04' },
+            grass:    { nombre: 'Planta',    color: '#15803d' },
+            ice:      { nombre: 'Hielo',     color: '#0891b2' },
+            fighting: { nombre: 'Lucha',     color: '#991b1b' },
+            poison:   { nombre: 'Veneno',    color: '#7e22ce' },
+            ground:   { nombre: 'Tierra',    color: '#b45309' },
+            flying:   { nombre: 'Volador',   color: '#4338ca' },
+            psychic:  { nombre: 'Psíquico',  color: '#be185d' },
+            bug:      { nombre: 'Bicho',     color: '#4d7c0f' },
+            rock:     { nombre: 'Roca',      color: '#78350f' },
+            ghost:    { nombre: 'Fantasma',  color: '#581c87' },
+            dragon:   { nombre: 'Dragón',    color: '#3730a3' },
+            dark:     { nombre: 'Siniestro', color: '#18181b' },
+            steel:    { nombre: 'Acero',     color: '#475569' },
+            fairy:    { nombre: 'Hada',      color: '#9d174d' }
+        };
+
+        const NOMBRES_STATS = {
+            'hp': 'PS',
+            'attack': 'Ataque',
+            'defense': 'Defensa',
+            'special-attack': 'At. Esp',
+            'special-defense': 'Def. Esp',
+            'speed': 'Velocidad'
+        };
+
+        /* ==========================================================================
+           2. ESTADO Y REFERENCIAS AL DOM
+           ========================================================================== */
+        let catalogoNombres = []; // Almacena los 1025 Pokémon para autocompletado
+        let pokemonActual = null;
+        let idActual = 94;
+        let modoShiny = false;
+        let audioGrito = null;
+
+        const sensorLuz         = document.getElementById('sensor-luz');
+        const formBusqueda      = document.getElementById('form-busqueda');
+        const inputPokemon      = document.getElementById('input-pokemon');
+        const btnLimpiar        = document.getElementById('btn-limpiar');
+        const listaSugerencias  = document.getElementById('lista-sugerencias');
+        const vistaCargando     = document.getElementById('vista-cargando');
+        const vistaError        = document.getElementById('vista-error');
+        const vistaFicha        = document.getElementById('vista-ficha');
+        const errorTitulo       = document.getElementById('error-titulo');
+        const errorDetalle      = document.getElementById('error-detalle');
+
+        const pokeNombre        = document.getElementById('poke-nombre');
+        const pokeId            = document.getElementById('poke-id');
+        const pokeImagen        = document.getElementById('poke-imagen');
+        const etiquetaShiny     = document.getElementById('etiqueta-shiny');
+        const pokeTipos         = document.getElementById('poke-tipos');
+        const pokeAltura        = document.getElementById('poke-altura');
+        const pokePeso          = document.getElementById('poke-peso');
+        const contenedorStats   = document.getElementById('contenedor-stats');
+
+        const btnGrito          = document.getElementById('btn-grito');
+        const btnAnterior       = document.getElementById('btn-anterior');
+        const btnSiguiente      = document.getElementById('btn-siguiente');
+        const btnShiny          = document.getElementById('btn-shiny');
+        const btnAleatorio      = document.getElementById('btn-aleatorio');
+
+        /* ==========================================================================
+           3. CARGA DEL CATÁLOGO PARA AUTOCOMPLETADO INSTANTÁNEO
+           ========================================================================== */
+        async function cargarCatalogoPokemon() {
+            try {
+                const res = await fetch(`https://pokeapi.co/api/v2/pokemon?limit=${MAX_POKEMON_ID}`);
+                const data = await res.json();
+                catalogoNombres = data.results.map((item, idx) => ({
+                    nombre: item.name,
+                    id: idx + 1
+                }));
+            } catch (e) {
+                // Si falla la precarga del índice, la búsqueda directa sigue funcionando
+            }
+        }
+
+        function mostrarSugerencias(texto) {
+            const consulta = texto.trim().toLowerCase();
+            listaSugerencias.innerHTML = '';
+
+            if (!consulta || catalogoNombres.length === 0) {
+                listaSugerencias.classList.add('oculto');
+                return;
+            }
+
+            const coincidencias = catalogoNombres
+                .filter(p => p.nombre.includes(consulta) || String(p.id) === consulta)
+                .slice(0, 6);
+
+            if (coincidencias.length === 0) {
+                listaSugerencias.classList.add('oculto');
+                return;
+            }
+
+            coincidencias.forEach(poke => {
+                const div = document.createElement('div');
+                div.className = 'item-sugerencia';
+                div.innerHTML = `${poke.nombre.replace(/-/g, ' ')} <span>#${String(poke.id).padStart(4, '0')}</span>`;
+                div.addEventListener('click', () => {
+                    inputPokemon.value = poke.nombre;
+                    btnLimpiar.classList.remove('oculto');
+                    listaSugerencias.classList.add('oculto');
+                    obtenerPokemon(poke.id);
+                });
+                listaSugerencias.appendChild(div);
+            });
+
+            listaSugerencias.classList.remove('oculto');
+        }
+
+        /* ==========================================================================
+           4. CONTROL DE VISTAS
+           ========================================================================== */
+        function cambiarVista(vista) {
+            vistaCargando.classList.add('oculto');
+            vistaError.classList.add('oculto');
+            vistaFicha.classList.add('oculto');
+
+            if (vista === 'cargando') {
+                sensorLuz.classList.add('buscando');
+                vistaCargando.classList.remove('oculto');
+            } else {
+                sensorLuz.classList.remove('buscando');
+                if (vista === 'error') vistaError.classList.remove('oculto');
+                if (vista === 'ficha') vistaFicha.classList.remove('oculto');
+            }
+        }
+
+        function mostrarError(titulo, detalle) {
+            errorTitulo.textContent = titulo;
+            errorDetalle.textContent = detalle;
+            cambiarVista('error');
+        }
+
+        /* ==========================================================================
+           5. CONSULTA DE BÚSQUEDA A LA POKÉAPI
+           ========================================================================== */
+        async function obtenerPokemon(consulta) {
+            const termino = String(consulta).trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-');
+            listaSugerencias.classList.add('oculto');
+
+            if (!termino) {
+                mostrarError('Campo vacío', 'Escribe el nombre o número de un Pokémon para invocar.');
+                return;
+            }
+
+            cambiarVista('cargando');
+
+            try {
+                // Si escribió un número con ceros a la izquierda (ej. 0025), lo convertimos a entero
+                const consultaApi = /^\d+$/.test(termino) ? String(parseInt(termino, 10)) : termino;
+                const respuesta = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(consultaApi)}`);
+
+                if (!respuesta.ok) {
+                    throw new Error('NO_ENCONTRADO');
+                }
+
+                const datos = await respuesta.json();
+                pokemonActual = datos;
+                idActual = datos.id;
+
+                renderizarPokemon(datos);
+
+            } catch (error) {
+                if (error.message === 'NO_ENCONTRADO') {
+                    mostrarError(
+                        `No encontramos "${consulta}"`,
+                        'Verifica que el nombre esté en inglés (ej. gengar, darkrai) o usa un número del 1 al 1025.'
+                    );
+                } else {
+                    mostrarError(
+                        'Sin conexión',
+                        'No se pudo conectar con la PokéAPI. Revisa tu conexión a internet.'
+                    );
+                }
+            }
+        }
+
+        /* ==========================================================================
+           6. RENDERIZADO DE LA FICHA
+           ========================================================================== */
+        function renderizarPokemon(datos) {
+            pokeNombre.textContent = datos.name.replace(/-/g, ' ');
+            pokeId.textContent = `#${String(datos.id).padStart(4, '0')}`;
+
+            const tipoPrincipal = datos.types[0]?.type?.name;
+            const colorPrincipal = DICCIONARIO_TIPOS[tipoPrincipal]?.color || '#dc2626';
+            document.documentElement.style.setProperty('--acento-tipo', colorPrincipal);
+
+            actualizarImagenSprite();
+
+            const urlGrito = datos.cries?.latest || datos.cries?.legacy;
+            if (urlGrito) {
+                audioGrito = new Audio(urlGrito);
+                audioGrito.volume = 0.35;
+                btnGrito.classList.remove('oculto');
+            } else {
+                audioGrito = null;
+                btnGrito.classList.add('oculto');
+            }
+
+            pokeTipos.innerHTML = '';
+            datos.types.forEach(item => {
+                const clave = item.type.name;
+                const info = DICCIONARIO_TIPOS[clave] || { nombre: clave, color: '#dc2626' };
+
+                const pill = document.createElement('span');
+                pill.className = 'pill-tipo';
+                pill.style.backgroundColor = info.color;
+                pill.textContent = info.nombre;
+                pokeTipos.appendChild(pill);
+            });
+
+            pokeAltura.textContent = `${(datos.height / 10).toFixed(1)} m`;
+            pokePeso.textContent   = `${(datos.weight / 10).toFixed(1)} kg`;
+
+            renderizarEstadisticas(datos.stats);
+            cambiarVista('ficha');
+        }
+
+        function actualizarImagenSprite() {
+            if (!pokemonActual) return;
+
+            const arteOficial = pokemonActual.sprites?.other?.['official-artwork'];
+            const spritesBase = pokemonActual.sprites;
+
+            let urlImagen = '';
+            if (modoShiny) {
+                urlImagen = arteOficial?.front_shiny || spritesBase?.front_shiny || arteOficial?.front_default;
+                etiquetaShiny.classList.remove('oculto');
+                btnShiny.classList.add('activo');
+            } else {
+                urlImagen = arteOficial?.front_default || spritesBase?.front_default;
+                etiquetaShiny.classList.add('oculto');
+                btnShiny.classList.remove('activo');
+            }
+
+            const respaldo = `https://placehold.co/250x250/0d0d14/dc2626?text=${encodeURIComponent(pokemonActual.name)}`;
+            pokeImagen.src = urlImagen || respaldo;
+            pokeImagen.alt = `Ilustración de ${pokemonActual.name}`;
+            pokeImagen.onerror = () => { pokeImagen.src = respaldo; };
+        }
+
+        function renderizarEstadisticas(listaStats) {
+            contenedorStats.innerHTML = '';
+
+            listaStats.forEach(statObj => {
+                const clave = statObj.stat.name;
+                const valor = statObj.base_stat;
+                const nombreCorto = NOMBRES_STATS[clave] || clave;
+                const porcentaje = Math.min((valor / 200) * 100, 100);
+
+                let gradienteBarra = 'linear-gradient(90deg, #7f1d1d, #dc2626)';
+                if (valor >= 100) gradienteBarra = 'linear-gradient(90deg, #991b1b, #f59e0b)';
+                else if (valor >= 60) gradienteBarra = 'linear-gradient(90deg, #991b1b, #ef4444)';
+
+                const fila = document.createElement('div');
+                fila.className = 'fila-stat';
+                fila.innerHTML = `
+                    <span class="stat-nombre">${nombreCorto}</span>
+                    <span class="stat-numero">${valor}</span>
+                    <div class="stat-barra-fondo">
+                        <div class="stat-barra-relleno" style="background: ${gradienteBarra}; width: 0%;"></div>
+                    </div>
+                `;
+                contenedorStats.appendChild(fila);
+
+                requestAnimationFrame(() => {
+                    const relleno = fila.querySelector('.stat-barra-relleno');
+                    relleno.style.width = `${porcentaje}%`;
+                });
+            });
+        }
+
+        /* ==========================================================================
+           7. EVENTOS DE BÚSQUEDA E INTERACCIÓN
+           ========================================================================== */
+        formBusqueda.addEventListener('submit', (e) => {
+            e.preventDefault();
+            obtenerPokemon(inputPokemon.value);
+        });
+
+        inputPokemon.addEventListener('input', () => {
+            const val = inputPokemon.value;
+            btnLimpiar.classList.toggle('oculto', val.length === 0);
+            mostrarSugerencias(val);
+        });
+
+        btnLimpiar.addEventListener('click', () => {
+            inputPokemon.value = '';
+            btnLimpiar.classList.add('oculto');
+            listaSugerencias.classList.add('oculto');
+            inputPokemon.focus();
+        });
+
+        // Cerrar sugerencias si se hace clic fuera del buscador
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.contenedor-buscador')) {
+                listaSugerencias.classList.add('oculto');
+            }
+        });
+
+        btnShiny.addEventListener('click', () => {
+            modoShiny = !modoShiny;
+            actualizarImagenSprite();
+        });
+
+        btnAnterior.addEventListener('click', () => {
+            const anteriorId = idActual <= 1 ? MAX_POKEMON_ID : idActual - 1;
+            inputPokemon.value = '';
+            btnLimpiar.classList.add('oculto');
+            obtenerPokemon(anteriorId);
+        });
+
+        btnSiguiente.addEventListener('click', () => {
+            const siguienteId = idActual >= MAX_POKEMON_ID ? 1 : idActual + 1;
+            inputPokemon.value = '';
+            btnLimpiar.classList.add('oculto');
+            obtenerPokemon(siguienteId);
+        });
+
+        btnAleatorio.addEventListener('click', () => {
+            const idAzar = Math.floor(Math.random() * MAX_POKEMON_ID) + 1;
+            inputPokemon.value = '';
+            btnLimpiar.classList.add('oculto');
+            obtenerPokemon(idAzar);
+        });
+
+        btnGrito.addEventListener('click', () => {
+            if (audioGrito) {
+                audioGrito.currentTime = 0;
+                audioGrito.play().catch(() => {});
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement === inputPokemon) return;
+            if (e.key === 'ArrowLeft') btnAnterior.click();
+            if (e.key === 'ArrowRight') btnSiguiente.click();
+        });
+
+        // Inicialización (Inicia con Gengar #0094 acorde a la temática oscura)
+        cargarCatalogoPokemon();
+        obtenerPokemon(94);
+    </script>
+</body>
+</html>
